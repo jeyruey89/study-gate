@@ -20,7 +20,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses (the runner image already has the SDK)
+        run: yes | "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager --licenses > /dev/null || true
       - name: Build (signed with the debug key; real releases are signed locally with scripts/release.ps1)
         run: |
           chmod +x gradlew
