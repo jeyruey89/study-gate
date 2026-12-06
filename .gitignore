@@ -1,0 +1,15 @@
+# build output and caches
+build/
+.gradle/
+.tmp/
+*.apk
+# per-machine and secret files: never commit
+local.properties
+keystore.properties
+*.jks
+*.keystore
+# the build copies questions\*.json here; questions\ is the source of truth
+# screenshots may show a Wi-Fi name or account
+shots/
+# release output (APK + checksum): uploaded to GitHub Releases, not committed
+dist/

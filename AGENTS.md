@@ -1,0 +1,34 @@
+# AGENTS.md — Study Gate (给开发者和 AI 助手)
+
+Notes for people and coding agents working on this project. The user guide is [README.md](README.md).
+
+## Setup
+
+- Needs `adb` on PATH, JDK 17 (`JAVA_HOME`), Android SDK platform 34 (`ANDROID_HOME`, default `%LOCALAPPDATA%\Android\Sdk`).
+- Build and install: `.\scripts\install.ps1 -TvHost <tv ip>`. Build only: `.\gradlew.bat --no-daemon assembleRelease` (set `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=<short folder>` if Gradle fails on Unix sockets under a Windows profile path).
+- Questions: edit `questions\*.json`; the build copies them into the APK assets (`copyQuestions` task in `app/build.gradle`).
+- Network ADB (port 5555) must be switched on in the TV's Developer options before installing or testing. Switch it off afterwards.
+- Release signing: optional `keystore.properties` (git-ignored: `storeFile`, `storePassword`, `keyAlias`, `keyPassword`); otherwise the local debug key.
+
+## Code map (`app\src\main\java\local\studygate\`)
+
+`GuardService` (foreground app via UsageStats, watch timer, pause/play media keys) · `QuizOverlay` (quiz window, help flow, parent long-Back menu, TTS + volume boost) · `QuestionBank` (load/select/format) · `PinPad` (shuffled PIN) · `SettingsActivity` · `AiGenerator` (Claude via the official Anthropic Java SDK with `fallbacks: "default"`; OpenAI-compatible via HTTP) · `AiJob` · `Receivers` (boot; ADB-only admin broadcasts guarded by DUMP) · `Prefs` (settings, counters, adaptive difficulty) · `T` (zh/en UI) · `Ui` (high-contrast button style).
+
+## Behaviour to keep
+
+- Adaptive difficulty: per subject, last 8 results; at least 6 results and 85% right raises the subject one age level, 40% or less lowers it, then the window resets (`Prefs.adapt/level`, used in `QuestionBank.next/record`). The bank covers ages 6 and 7 only, so a 7-year-old cannot go up and a 6-year-old cannot go down unless AI questions cover other ages.
+- The settings screen has no permanent launcher tile on purpose (children must not find it): TV Settings > Apps > Study Gate > Open, or hold Back 3 s on the quiz screen, then the PIN. The one exception is the `SetupTile` activity-alias, which is enabled only while no PIN is set (`Prefs.syncTile`, called from `setPin`, `clearPin` and the boot/update receiver) so a PC-less first install is findable.
+- First-run setup: `SettingsActivity` shows a "first-time setup" block with buttons opening the overlay and usage-access system pages until both are granted (`onResume` refreshes it). `install.ps1` still grants both over ADB.
+- **The parent PIN is the owner's: never set or enter it from a computer or an agent.** Only a salted hash is stored.
+- Testing: `.\scripts\install.ps1 -TvHost <ip> -TestQuiz`, then open YouTube. Holding Back 3 s cannot be injected over ADB; test it on the real remote.
+- No secrets or identifiers in commits: no TV addresses, Wi-Fi names, account emails or API keys; use `<tv ip>` in docs.
+
+- Time limits: `Prefs.lockReason` ("bed" / "limit", bedtime may cross midnight) is checked in `GuardService.step` before the quiz; a lock shows `QuizOverlay.showLock`, does not count watch time, and the parent long-Back menu pause still overrides it. Both off by default.
+
+## Repo layout and releases
+
+`scripts\` (install, release, check-questions) · `docs\` (install-tv, install-adb, privacy, releasing) · `questions\` (CC BY-NC-SA) · code MIT. Releases are signed locally with `scripts\release.ps1` (see `docs\releasing.md`); never commit `keystore.properties` or a `.jks`. CI (`.github\workflows\ci.yml`) validates the questions and builds with the debug key.
+
+## Ideas not built yet
+
+Weekly parent report, picture questions, festival questions, external question packs loaded without recompiling (read `Android/data/local.studygate/files/questions/*.json`, import from a URL, optional `difficulty` field).

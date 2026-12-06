@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Study Gate (学习锁): every N minutes of watching the guarded apps (YouTube, SmartTube...), a quiz covers the
+     screen until the child answers enough questions. Built for one family's Sony TV; see README.md.
+     Permissions granted over ADB at install: SYSTEM_ALERT_WINDOW (draw the quiz over apps) and GET_USAGE_STATS
+     (see which app is in front). INTERNET is used only by the optional AI-question feature. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
+    <application
+        android:label="Study Gate 学习锁"
+        android:icon="@drawable/banner"
+        android:allowBackup="false"
+        android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
+
+        <!-- Phone-style launcher entry only (no LEANBACK_LAUNCHER): not a tile on the TV's Home screen, but
+             reachable from Settings > Apps > Study Gate > Open. -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Home-screen tile for first-time setup only. Prefs.syncTile() turns it off as soon as a parent PIN is
+             set (so children never see it) and back on if the PIN is cleared. -->
+        <activity-alias
+            android:name=".SetupTile"
+            android:targetActivity=".SettingsActivity"
+            android:enabled="true"
+            android:exported="true"
+            android:banner="@drawable/banner"
+            android:label="Study Gate 学习锁">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <service
+            android:name=".GuardService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Parental screen-time quiz shown over video apps" />
+        </service>
+
+        <service
+            android:name=".AiJob"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
+
+        <receiver
+            android:name=".Receivers$Boot"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ADB-only commands (forgotten PIN, test, AI key): DUMP is held by the adb shell, not by apps. -->
+        <receiver
+            android:name=".Receivers$Admin"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="local.studygate.RESET_PIN" />
+                <action android:name="local.studygate.QUIZ_NOW" />
+                <action android:name="local.studygate.SET_AI_KEY" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
