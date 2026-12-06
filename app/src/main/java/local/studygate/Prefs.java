@@ -122,8 +122,39 @@ final class Prefs {
                 hash(salt, pin).getBytes(StandardCharsets.US_ASCII));
     }
 
+    /** Milliseconds left of the wrong-PIN lockout (0 = not locked). Saved, so closing the screen does not reset it. */
+    static long pinLockRemaining(Context c) {
+        return Math.max(0, p(c).getLong("pinLockUntil", 0) - System.currentTimeMillis());
+    }
+
+    /**
+     * Checks a PIN typed on the TV and counts failures: every 5 wrong tries in a row lock all PIN entry for
+     * 5, 10, 20, 40 then 60 minutes. A right PIN resets the count. While locked, nothing is accepted.
+     */
+    static boolean attemptPin(Context c, String pin) {
+        if (pinLockRemaining(c) > 0) return false;
+        SharedPreferences sp = p(c);
+        if (checkPin(c, pin)) {
+            sp.edit().putInt("pinFails", 0).apply();
+            return true;
+        }
+        int fails = sp.getInt("pinFails", 0) + 1;
+        SharedPreferences.Editor e = sp.edit().putInt("pinFails", fails);
+        if (fails % 5 == 0) {
+            long minutes = Math.min(60, 5L << Math.min(4, fails / 5 - 1));
+            e.putLong("pinLockUntil", System.currentTimeMillis() + minutes * 60_000L);
+        }
+        e.apply();
+        return false;
+    }
+
+    static String lockText(Context c) {
+        long min = (pinLockRemaining(c) + 59_999) / 60_000;
+        return T.s(c, "密码错误太多次，请 " + min + " 分钟后再试。", "Too many wrong PINs. Try again in " + min + " min.");
+    }
+
     static void clearPin(Context c) {
-        p(c).edit().remove("pinSalt").remove("pinHash").apply();
+        p(c).edit().remove("pinSalt").remove("pinHash").remove("pinFails").remove("pinLockUntil").apply();
         syncTile(c);
     }
 

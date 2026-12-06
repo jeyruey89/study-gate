@@ -7,23 +7,18 @@ import android.app.job.JobService;
 import android.content.ComponentName;
 import android.content.Context;
 
-/** Syncs the question files from GitHub daily or weekly (the parent's choice), whenever the TV has a network. */
+/**
+ * Runs one question sync when a parent presses "Update questions now" (or the ADB SET_SYNC command). There is no
+ * automatic schedule: nothing contacts the network unless a parent asks.
+ */
 public class SyncJob extends JobService {
-    static final int PERIODIC = 20;
     static final int NOW = 21;
+    private static final int OLD_PERIODIC = 20;   // version 1.1.0 development builds scheduled this; remove it
 
-    static void schedule(Context c) {
+    /** Removes the daily/weekly job that earlier builds may have scheduled. */
+    static void cancelPeriodic(Context c) {
         JobScheduler js = c.getSystemService(JobScheduler.class);
-        if (js == null) return;
-        js.cancel(PERIODIC);
-        if (!Prefs.p(c).getBoolean("syncOn", false) || !QuestionSync.configured(c)) return;
-        long day = 24 * 60 * 60 * 1000L;
-        long period = "weekly".equals(Prefs.p(c).getString("syncFreq", "daily")) ? 7 * day : day;
-        js.schedule(new JobInfo.Builder(PERIODIC, new ComponentName(c, SyncJob.class))
-                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                .setPeriodic(period, period / 4)
-                .setPersisted(true)
-                .build());
+        if (js != null) js.cancel(OLD_PERIODIC);
     }
 
     static void runNow(Context c) {
@@ -36,7 +31,6 @@ public class SyncJob extends JobService {
 
     @Override
     public boolean onStartJob(JobParameters params) {
-        if (params.getJobId() == PERIODIC && !Prefs.p(this).getBoolean("syncOn", false)) return false;
         Context app = getApplicationContext();
         new Thread(() -> {
             String r = QuestionSync.sync(app);
@@ -50,6 +44,6 @@ public class SyncJob extends JobService {
 
     @Override
     public boolean onStopJob(JobParameters params) {
-        return true;
+        return false;
     }
 }

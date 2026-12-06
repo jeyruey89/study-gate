@@ -31,6 +31,7 @@
         android:label="Study Gate 学习锁"
         android:icon="@drawable/banner"
         android:allowBackup="false"
+        android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
 
         <!-- Phone-style launcher entry only (no LEANBACK_LAUNCHER): not a tile on the TV's Home screen, but

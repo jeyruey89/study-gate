@@ -12,7 +12,7 @@ Notes for people and coding agents working on this project. The user guide is [R
 
 ## Code map (`app\src\main\java\local\studygate\`)
 
-`GuardService` (foreground app via UsageStats, watch timer, pause/play media keys) · `QuizOverlay` (quiz window, help flow, parent long-Back menu, TTS + volume boost) · `QuestionBank` (load/select/format) · `PinPad` (shuffled PIN) · `SettingsActivity` · `AiGenerator` (Claude via the official Anthropic Java SDK with `fallbacks: "default"`; OpenAI-compatible via HTTP) · `AiJob` · `QuestionSync` + `SyncJob` (question files from a GitHub folder via the contents API into `files/synced/`; same-id questions override built-in ones, never replace the whole bank; token only via settings or ADB `SET_SYNC`) · `Receivers` (boot; ADB-only admin broadcasts guarded by DUMP) · `Prefs` (settings, counters, adaptive difficulty) · `T` (zh/en UI) · `Ui` (high-contrast button style).
+`GuardService` (foreground app via UsageStats, watch timer, pause/play media keys) · `QuizOverlay` (quiz window, help flow, parent long-Back menu, TTS + volume boost) · `QuestionBank` (load/select/format) · `PinPad` (shuffled PIN) · `SettingsActivity` · `AiGenerator` (Claude via the official Anthropic Java SDK with `fallbacks: "default"`; OpenAI-compatible via HTTP) · `AiJob` · `QuestionSync` + `SyncJob` (manual "Update questions now": question files from a GitHub folder via the contents API into `files/synced/`; default repo is the public project repo; same-id questions override built-in ones, never replace the whole bank; token only via settings or ADB `SET_SYNC`; no scheduled sync) · `Receivers` (boot; ADB-only admin broadcasts guarded by DUMP) · `Prefs` (settings, counters, adaptive difficulty) · `T` (zh/en UI) · `Ui` (high-contrast button style).
 
 ## Behaviour to keep
 
@@ -29,7 +29,8 @@ Notes for people and coding agents working on this project. The user guide is [R
 
 `scripts\` (install, release, check-questions) · `docs\` (install-tv, install-adb, privacy, releasing) · `questions\` (CC BY-NC-SA) · code MIT. Releases are signed locally with `scripts\release.ps1` (see `docs\releasing.md`); never commit `keystore.properties` or a `.jks`. CI (`.github\workflows\ci.yml`) validates the questions and builds with the debug key.
 
-- Synced questions: `QuestionBank.all` loads built-in, then `files/synced/*.json` (override by id), then AI. Keep the host fixed to api.github.com and validate every question with `fromJson`.
+- Synced questions: `QuestionBank.all` loads built-in, then `files/synced/*.json` (override by id), then AI. Keep the host fixed to api.github.com, validate every question with `fromJson` + `QuestionSync.safe` (plain ids: ids are stored comma-separated), and save only the questions that passed. Sync must stay manual: do not add a scheduled job.
+- PIN entry goes through `Prefs.attemptPin` (persistent escalating lockout); never call `checkPin` directly from UI code.
 
 ## Ideas not built yet
 

@@ -31,18 +31,24 @@ final class QuestionSync {
     private static final String TAG = "StudyGate";
     static final String DIR = "synced";
     static final String DEFAULT_PATH = "questions";
+    /** The project's own public repository: a parent only has to press "Update questions now". */
+    static final String DEFAULT_REPO = "jeyruey89/study-gate";
+    private static final String API = "https://api.github.com/";
+    private static final int MAX_QUESTIONS_PER_FILE = 3000;
+    private static final int MAX_TEXT = 300;
     private static final int MAX_FILES = 30;
     private static final int MAX_BYTES = 6 * 1024 * 1024;
     private static final Pattern REPO = Pattern.compile("[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}");
     private static final Pattern REF = Pattern.compile("[A-Za-z0-9._/-]{1,100}");
     private static final Pattern PATH = Pattern.compile("[A-Za-z0-9_./-]{1,100}");
+    private static final Pattern ID = Pattern.compile("[A-Za-z0-9_-]{1,64}");   // ids are stored comma-separated
     private static final Pattern FILE = Pattern.compile("[A-Za-z0-9_-]{1,60}\\.json");
     private static final Object LOCK = new Object();
 
     private QuestionSync() {}
 
     static boolean configured(Context c) {
-        return REPO.matcher(Prefs.p(c).getString("syncRepo", "")).matches();
+        return REPO.matcher(Prefs.p(c).getString("syncRepo", DEFAULT_REPO)).matches();
     }
 
     /** Syncs now. Returns a one-line result, starting with "Error" on failure. */
@@ -63,7 +69,7 @@ final class QuestionSync {
 
     private static String run(Context c) throws Exception {
         SharedPreferences sp = Prefs.p(c);
-        String repo = sp.getString("syncRepo", "").trim();
+        String repo = sp.getString("syncRepo", DEFAULT_REPO).trim();
         String branch = sp.getString("syncBranch", "main").trim();
         String path = sp.getString("syncPath", DEFAULT_PATH).trim().replaceAll("^/+|/+$", "");
         String token = sp.getString("syncToken", "").trim();
@@ -71,7 +77,7 @@ final class QuestionSync {
         if (!REF.matcher(branch).matches() || branch.contains("..")) return "Error: bad branch name";
         if (!PATH.matcher(path).matches() || path.contains("..")) return "Error: bad folder name";
 
-        String listing = get("https://api.github.com/repos/" + repo + "/contents/" + path + "?ref=" + branch,
+        String listing = get(API + "repos/" + repo + "/contents/" + path + "?ref=" + branch,
                 token, false);
         JSONArray items = new JSONArray(listing);
 
@@ -90,23 +96,28 @@ final class QuestionSync {
             File target = new File(dir, name);
             if (target.isFile() && sha.equals(shas.optString(name))) continue;       // unchanged
 
-            String body = get("https://api.github.com/repos/" + repo + "/contents/" + path + "/" + name
+            String body = get(API + "repos/" + repo + "/contents/" + path + "/" + name
                     + "?ref=" + branch, token, true);
             List<QuestionBank.Question> parsed = new ArrayList<>();
+            JSONArray keep = new JSONArray();                 // only the questions that passed every check are saved
             int total;
             try {
                 JSONArray arr = new JSONArray(body);
-                total = arr.length();
+                total = Math.min(arr.length(), MAX_QUESTIONS_PER_FILE);
                 for (int k = 0; k < total; k++) {
-                    QuestionBank.Question q = QuestionBank.fromJson(arr.getJSONObject(k), "synced");
-                    if (q != null) parsed.add(q);
+                    JSONObject jo = arr.getJSONObject(k);
+                    QuestionBank.Question q = QuestionBank.fromJson(jo, "synced");
+                    if (q != null && safe(q)) {
+                        parsed.add(q);
+                        keep.put(jo);
+                    }
                 }
             } catch (Exception e) {
                 rejected++;
                 continue;                                                            // not a question list
             }
             if (parsed.isEmpty()) { rejected++; continue; }
-            write(target, body);
+            write(target, keep.toString());
             shas.put(name, sha);
             downloaded++;
             questions += parsed.size();
@@ -132,29 +143,55 @@ final class QuestionSync {
                 + (rejected > 0 ? " (" + rejected + " did not pass the checks)" : "");
     }
 
-    /** One GET to the GitHub API. {@code raw} asks for the file's bytes instead of the JSON wrapper. */
-    private static String get(String url, String token, boolean raw) throws Exception {
-        HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
-        con.setConnectTimeout(20_000);
-        con.setReadTimeout(60_000);
-        con.setRequestProperty("Accept", raw ? "application/vnd.github.raw+json" : "application/vnd.github+json");
-        con.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
-        con.setRequestProperty("User-Agent", "study-gate-app");
-        if (!token.isEmpty()) con.setRequestProperty("Authorization", "Bearer " + token);
-        try {
-            int code = con.getResponseCode();
-            if (code == 401) throw new IllegalStateException("the token was not accepted (401)");
-            if (code == 403 || code == 429) throw new IllegalStateException("GitHub refused or rate-limited (" + code + "); try later");
-            if (code == 404) throw new IllegalStateException("not found (404): check the repository, folder, branch"
-                    + (token.isEmpty() ? " (a private repository needs a token)" : " and that the token can read it"));
-            if (code >= 400) throw new IllegalStateException("GitHub error " + code);
-            try (InputStream in = con.getInputStream()) {
-                ByteLimited limited = new ByteLimited(in, MAX_BYTES);
-                return QuestionBank.read(limited);
-            }
-        } finally {
-            con.disconnect();
+    /** True when the question is safe to keep: a plain id (ids are stored comma-separated) and no huge texts. */
+    private static boolean safe(QuestionBank.Question q) {
+        if (!ID.matcher(q.id).matches()) return false;
+        List<java.util.Map<String, String>> all = new ArrayList<>(q.options);
+        all.add(q.q);
+        all.add(q.explain);
+        for (java.util.Map<String, String> m : all) {
+            for (String v : m.values()) if (v.length() > MAX_TEXT) return false;
         }
+        return true;
+    }
+
+    /**
+     * One GET to the GitHub API. {@code raw} asks for the file's bytes instead of the JSON wrapper. The token is
+     * only ever sent to api.github.com: other hosts are refused, and redirects are followed by hand and only
+     * when they stay on that host.
+     */
+    private static String get(String url, String token, boolean raw) throws Exception {
+        for (int hop = 0; hop < 4; hop++) {
+            if (!url.startsWith(API)) throw new IllegalStateException("refused a request outside api.github.com");
+            HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
+            con.setInstanceFollowRedirects(false);
+            con.setConnectTimeout(20_000);
+            con.setReadTimeout(60_000);
+            con.setRequestProperty("Accept", raw ? "application/vnd.github.raw+json" : "application/vnd.github+json");
+            con.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
+            con.setRequestProperty("User-Agent", "study-gate-app");
+            if (!token.isEmpty()) con.setRequestProperty("Authorization", "Bearer " + token);
+            try {
+                int code = con.getResponseCode();
+                if (code == 301 || code == 302 || code == 307 || code == 308) {   // e.g. a renamed repository
+                    String next = con.getHeaderField("Location");
+                    if (next == null) throw new IllegalStateException("bad redirect from GitHub");
+                    url = next;
+                    continue;
+                }
+                if (code == 401) throw new IllegalStateException("the token was not accepted (401)");
+                if (code == 403 || code == 429) throw new IllegalStateException("GitHub refused or rate-limited (" + code + "); try later");
+                if (code == 404) throw new IllegalStateException("not found (404): check the repository, folder, branch"
+                        + (token.isEmpty() ? " (a private repository needs a token)" : " and that the token can read it"));
+                if (code >= 400) throw new IllegalStateException("GitHub error " + code);
+                try (InputStream in = con.getInputStream()) {
+                    return QuestionBank.read(new ByteLimited(in, MAX_BYTES));
+                }
+            } finally {
+                con.disconnect();
+            }
+        }
+        throw new IllegalStateException("too many redirects");
     }
 
     private static void write(File target, String text) throws Exception {

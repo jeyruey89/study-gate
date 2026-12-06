@@ -17,7 +17,7 @@ final class Receivers {
                 Prefs.syncTile(context);   // an update must not show the setup tile to a family that already has a PIN
                 GuardService.start(context);
                 AiJob.schedule(context);
-                SyncJob.schedule(context);
+                SyncJob.cancelPeriodic(context);   // sync is manual only
             }
         }
     }
@@ -55,10 +55,9 @@ final class Receivers {
                 case "local.studygate.SET_SYNC":
                     String repo = intent.getStringExtra("repo"), tok = intent.getStringExtra("token");
                     android.content.SharedPreferences.Editor e = Prefs.p(c).edit();
-                    if (repo != null && !repo.trim().isEmpty()) e.putString("syncRepo", repo.trim()).putBoolean("syncOn", true);
+                    if (repo != null && !repo.trim().isEmpty()) e.putString("syncRepo", repo.trim());
                     if (tok != null && !tok.trim().isEmpty()) e.putString("syncToken", tok.trim());
                     e.apply();
-                    SyncJob.schedule(c);
                     SyncJob.runNow(c);
                     setResultData("sync saved");
                     break;

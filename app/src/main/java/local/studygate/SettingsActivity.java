@@ -59,13 +59,19 @@ public class SettingsActivity extends Activity {
     // ---- PIN -------------------------------------------------------------------------------------------------
 
     private void askPin() {
+        if (Prefs.pinLockRemaining(this) > 0) {
+            toast(Prefs.lockText(this));
+            finish();
+            return;
+        }
         PinPad pad = new PinPad(this, T.s(this, "家长密码", "Parent PIN"), new PinPad.Listener() {
-            int wrong;
-
             @Override
             public void onPin(String pin) {
-                if (Prefs.checkPin(SettingsActivity.this, pin)) showSettings();
-                else if (++wrong >= 5) finish();
+                if (Prefs.attemptPin(SettingsActivity.this, pin)) showSettings();
+                else if (Prefs.pinLockRemaining(SettingsActivity.this) > 0) {
+                    toast(Prefs.lockText(SettingsActivity.this));
+                    finish();
+                }
                 else ((PinPad) frame.getChildAt(0)).clear(T.s(SettingsActivity.this, "密码不对", "Wrong PIN"));
             }
 
@@ -286,24 +292,22 @@ public class SettingsActivity extends Activity {
         info(T.s(this, "上次：", "Last run: ") + (last == 0 ? T.s(this, "从未", "never")
                 : DateUtils.getRelativeTimeSpanString(last) + " · " + sp.getString("aiLastResult", "")));
 
-        header(T.s(this, "题库同步（从 GitHub，可选）", "Question sync (from GitHub, optional)"));
-        toggle(T.s(this, "自动从 GitHub 更新题库", "Update the question bank from GitHub"), "syncOn", false);
-        edit(T.s(this, "仓库（拥有者/名称）", "Repository (owner/name)"), "syncRepo", "", false);
+        header(T.s(this, "题库更新（从 GitHub，手动）", "Question update (from GitHub, manual)"));
+        info(T.s(this, "只有按下面的按钮才会联网更新；不会自动同步。", "Questions are updated only when you press the button below; nothing syncs by itself."));
+        edit(T.s(this, "仓库（拥有者/名称）", "Repository (owner/name)"), "syncRepo", QuestionSync.DEFAULT_REPO, false);
         edit(T.s(this, "文件夹", "Folder"), "syncPath", QuestionSync.DEFAULT_PATH, false);
         edit(T.s(this, "分支", "Branch"), "syncBranch", "main", false);
         edit(T.s(this, "Token（私有仓库才需要，只读）", "Token (private repo only, read-only)"), "syncToken", "", true);
-        choice(T.s(this, "多久同步一次", "How often"), "syncFreq", new String[]{"daily", "weekly"}, "daily",
-                new String[]{T.s(this, "每天", "Daily"), T.s(this, "每周", "Weekly")});
-        row(T.s(this, "🔄 现在同步", "🔄 Sync now"), null, () -> {
+        row(T.s(this, "🔄 更新题库", "🔄 Update questions now"), null, () -> {
             if (!QuestionSync.configured(this)) {
                 toast(T.s(this, "请先填仓库，例如 owner/study-gate", "Enter the repository first, e.g. owner/study-gate"));
                 return;
             }
             SyncJob.runNow(this);
-            toast(T.s(this, "正在同步，几秒后回来看结果", "Syncing; check back in a few seconds"));
+            toast(T.s(this, "正在更新，几秒后回来看结果", "Updating; check back in a few seconds"));
         });
         long syncLast = sp.getLong("syncLast", 0);
-        info(T.s(this, "上次：", "Last sync: ") + (syncLast == 0 ? T.s(this, "从未", "never")
+        info(T.s(this, "上次更新：", "Last update: ") + (syncLast == 0 ? T.s(this, "从未", "never")
                 : DateUtils.getRelativeTimeSpanString(syncLast) + " · " + sp.getString("syncLastResult", "")));
 
         header(T.s(this, "题库与成绩", "Question bank and results"));
@@ -353,8 +357,13 @@ public class SettingsActivity extends Activity {
         b.setAllCaps(false);
         b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         b.setText(value == null ? label : label + "：  " + value);
+        b.setTextSize(18);
         b.setOnClickListener(v -> action.run());
-        list.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        Ui.style(b);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = px(5);
+        lp.bottomMargin = px(3);
+        list.addView(b, lp);
         return b;
     }
 
@@ -369,21 +378,25 @@ public class SettingsActivity extends Activity {
         Button b = new Button(this);
         b.setAllCaps(false);
         b.setText(label);
+        b.setTextSize(17);
         b.setOnClickListener(v -> action.run());
+        Ui.style(b, label.startsWith("✅"));       // switched-on choices (subjects, guarded apps) rest on green
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMarginEnd(px(8));
+        lp.topMargin = px(4);
+        lp.bottomMargin = px(4);
         r.addView(b, lp);
     }
 
     private void toggle(String label, String key, boolean def) {
         SharedPreferences sp = Prefs.p(this);
         boolean on = sp.getBoolean(key, def);
-        row(label, on ? T.s(this, "开", "On") : T.s(this, "关", "Off"), () -> {
+        Button b = row(label, on ? T.s(this, "开", "On") : T.s(this, "关", "Off"), () -> {
             sp.edit().putBoolean(key, !sp.getBoolean(key, def)).apply();
             if (key.startsWith("ai")) AiJob.schedule(this);
-            if (key.startsWith("sync")) SyncJob.schedule(this);
             rebuild();
         });
+        Ui.style(b, on);                          // "On" rests on green, "Off" on dark grey
     }
 
     private interface Fmt {
@@ -423,7 +436,6 @@ public class SettingsActivity extends Activity {
             if ("aiProvider".equals(key)) e.remove("aiModel");   // the default model differs per provider
             e.apply();
             if (key.startsWith("ai")) AiJob.schedule(this);
-            if (key.startsWith("sync")) SyncJob.schedule(this);
             rebuild();
         });
     }
@@ -439,6 +451,8 @@ public class SettingsActivity extends Activity {
         e.setSingleLine(true);
         e.setTextColor(Color.WHITE);
         e.setHintTextColor(0xFF78909C);
+        e.setTextSize(17);
+        Ui.styleEdit(e);
         String cur = sp.getString(key, def);
         if (secret) {
             e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
@@ -452,14 +466,12 @@ public class SettingsActivity extends Activity {
             if (secret && v.isEmpty()) return;
             sp.edit().putString(key, v.isEmpty() ? def : v).apply();
             AiJob.schedule(this);
-            SyncJob.schedule(this);
             toast(T.s(this, "已保存", "Saved"));
             rebuild();
         });
         if (secret && !cur.isEmpty()) small(r, T.s(this, "清除", "Clear"), () -> {
             sp.edit().remove(key).apply();
             AiJob.schedule(this);
-            SyncJob.schedule(this);
             rebuild();
         });
     }

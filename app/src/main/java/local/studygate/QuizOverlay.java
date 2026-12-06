@@ -65,8 +65,6 @@ final class QuizOverlay {
     private boolean together;          // parent is helping with this question
     private boolean helpCalled;        // child asked for help on this question
     private long waitUntil;            // wrong answer: new question after this time
-    private int wrongPin;
-    private long pinLockedUntil;
 
     QuizOverlay(Context c, TextToSpeech tts, Host host) {
         this.c = c;
@@ -475,20 +473,20 @@ final class QuizOverlay {
     }
 
     private void openPin(String title, PinOk ok) {
-        if (System.currentTimeMillis() < pinLockedUntil) {
-            feedback.setText(T.s(c, "密码错误太多次，请稍后再试。", "Too many wrong PINs. Try again later."));
+        if (Prefs.pinLockRemaining(c) > 0) {
+            feedback.setTextColor(0xFFFFCC80);
+            feedback.setText(Prefs.lockText(c));
             return;
         }
         pinPad = new PinPad(c, title, new PinPad.Listener() {
             @Override
             public void onPin(String pin) {
-                if (Prefs.checkPin(c, pin)) {
-                    wrongPin = 0;
+                if (Prefs.attemptPin(c, pin)) {
                     ok.ok(pin);
-                } else if (++wrongPin >= 5) {
-                    wrongPin = 0;
-                    pinLockedUntil = System.currentTimeMillis() + 60_000;
+                } else if (Prefs.pinLockRemaining(c) > 0) {
                     closePin();
+                    feedback.setTextColor(0xFFFFCC80);
+                    feedback.setText(Prefs.lockText(c));
                 } else {
                     pinPad.clear(T.s(c, "密码不对", "Wrong PIN"));
                 }

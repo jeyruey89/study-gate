@@ -34,9 +34,9 @@
 
 修改题目：直接编辑 `questions\*.json`（格式见任一文件），然后运行 `scripts\install.ps1` 重新安装（题库在编译时打包进 App）。
 
-## 题库同步（可选，从 GitHub）
+## 题库更新（从 GitHub，手动）
 
-设置 > 题库同步：填 GitHub 仓库（私有仓库再填只读 Token），电视会定时下载 `questions/` 里更新或新增的题，不用重新安装。详见 [docs/question-sync.md](docs/question-sync.md)。
+设置 > 题库更新 > 「🔄 更新题库」：从项目的公开仓库下载更新或新增的题，不用重新安装。只有按按钮才联网，没有自动同步。也可以改成自己的仓库。详见 [docs/question-sync.md](docs/question-sync.md)。
 
 ## AI 出题（可选）
 
