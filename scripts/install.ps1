@@ -19,7 +19,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $PSScriptRoot   # the project root (this script lives in scripts\)
 $pkg = 'local.studygate'
-$admin = "am broadcast -n $pkg/.Receivers`$Admin -a"
+# The backslash keeps the TV's shell from reading $Admin as an (empty) variable.
+$admin = "am broadcast -n $pkg/.Receivers\`$Admin -a"
 
 if (-not $TvHost) { throw 'Give the TV address: -TvHost <ip> (or set TV_HOST).' }
 if (-not (Get-Command adb -ErrorAction SilentlyContinue)) {
@@ -30,16 +31,22 @@ function Invoke-Tv([string]$cmd) {
     & adb -s $target shell $cmd
     if ($LASTEXITCODE -ne 0) { throw "adb command failed: $cmd" }
 }
+function Invoke-Admin([string]$action, [string]$extra = '') {
+    $out = (& adb -s $target shell "$admin $pkg.$action $extra") -join ' '
+    if ($LASTEXITCODE -ne 0) { throw "adb command failed: $action" }
+    if ($out -notmatch 'data="') { throw "The app on the TV did not answer ($action). Is Study Gate 1.1.0 or newer installed? Reply: $out" }
+    return $out
+}
 & adb connect $target | Out-Null
 
-if ($ResetPin) { Invoke-Tv "$admin $pkg.RESET_PIN"; return }
-if ($TestQuiz) { Invoke-Tv "$admin $pkg.QUIZ_NOW"; return }
+if ($ResetPin) { Invoke-Admin RESET_PIN | Out-Null; Write-Host 'PIN cleared.'; return }
+if ($TestQuiz) { Invoke-Admin QUIZ_NOW | Out-Null; Write-Host 'A quiz is due: open a guarded app.'; return }
 if ($Uninstall) { Invoke-Tv "pm uninstall $pkg"; return }
 if ($SetAiKey) {
     $s = Read-Host 'API key' -AsSecureString
     $key = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
     if ($key -notmatch '^[A-Za-z0-9_\-\.]+$') { throw 'that does not look like an API key' }
-    Invoke-Tv "$admin $pkg.SET_AI_KEY --es key $key" | Out-Null
+    Invoke-Admin SET_AI_KEY "--es key $key" | Out-Null
     Write-Host 'Saved on the TV. Choose the provider and model in the app settings.'
     return
 }
@@ -50,7 +57,7 @@ if ($SetSync) {
     $tok = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
     if ($tok -and $tok -notmatch '^[A-Za-z0-9_\-]+$') { throw 'that does not look like a GitHub token' }
     $extra = if ($tok) { " --es token $tok" } else { '' }
-    Invoke-Tv "$admin $pkg.SET_SYNC --es repo $SetSync$extra" | Out-Null
+    Invoke-Admin SET_SYNC "--es repo $SetSync$extra" | Out-Null
     Write-Host 'Saved on the TV; the first sync is running. See the result in the app settings > Question sync.'
     return
 }
