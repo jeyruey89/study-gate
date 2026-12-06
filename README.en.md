@@ -17,9 +17,9 @@ After a set time watching YouTube / SmartTube (you choose which apps to guard), 
 | 📈 Adaptive | Each subject moves one age level up when the child gets 85%+ right, down at 40% or less. |
 | ⚙ Settings | Parent mode, or TV Settings > Apps > Study Gate > Open. There is no Home-screen icon after setup. PIN required. |
 
-## Question bank (1000 questions, `questions\`)
+## Question bank (1420 questions, `questions\`)
 
-Each question belongs to one age: 6 (kindergarten, KSPK) 500 questions, 7 (Year 1, KSSR) 500 questions. Subjects: maths, Chinese, English, Malay, science, general knowledge, geography (maths, science, general and geography are bilingual Chinese + English). Edit `questions\*.json`, check with `python scripts\check-questions.py`, then rebuild. Older children get age-7 questions, or AI questions written for their actual age.
+Each question belongs to one age: 6 (kindergarten, KSPK) 500 questions, 7 (Year 1, KSSR) 500, 8 (Year 2) 210, 9 (Year 3) 210 (30 per subject per age, in the `*-age8-9.json` files). The age 8 and 9 questions are in the repository: press *Update questions now* in settings to get them; they ship inside the APK from the next release. Subjects: maths, Chinese, English, Malay, science, general knowledge, geography (maths, science, general and geography are bilingual Chinese + English). Edit `questions\*.json`, check with `python scripts\check-questions.py`, then rebuild. Older children get age-7 questions, or AI questions written for their actual age.
 
 ## Question update (from GitHub, manual)
 

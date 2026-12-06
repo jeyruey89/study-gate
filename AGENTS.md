@@ -16,7 +16,7 @@ Notes for people and coding agents working on this project. The user guide is [R
 
 ## Behaviour to keep
 
-- Adaptive difficulty: per subject, last 8 results; at least 6 results and 85% right raises the subject one age level, 40% or less lowers it, then the window resets (`Prefs.adapt/level`, used in `QuestionBank.next/record`). The bank covers ages 6 and 7 only, so a 7-year-old cannot go up and a 6-year-old cannot go down unless AI questions cover other ages.
+- Adaptive difficulty: per subject, last 8 results; at least 6 results and 85% right raises the subject one age level, 40% or less lowers it, then the window resets (`Prefs.adapt/level`, used in `QuestionBank.next/record`). The bank covers ages 6 to 9 (8 and 9 are the `*-age8-9.json` files, 30 per subject per age); outside that range the child gets the nearest age, and AI or updated questions can cover more.
 - The settings screen has no permanent launcher tile on purpose (children must not find it): TV Settings > Apps > Study Gate > Open, or hold Back 3 s on the quiz screen, then the PIN. The one exception is the `SetupTile` activity-alias, which is enabled only while no PIN is set (`Prefs.syncTile`, called from `setPin`, `clearPin` and the boot/update receiver) so a PC-less first install is findable.
 - First-run setup: `SettingsActivity` shows a "first-time setup" block with buttons opening the overlay and usage-access system pages until both are granted (`onResume` refreshes it). `install.ps1` still grants both over ADB.
 - **The parent PIN is the owner's: never set or enter it from a computer or an agent.** Only a salted hash is stored.
