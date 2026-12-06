@@ -4,6 +4,7 @@
 Usage: python scripts/check-questions.py        (run from anywhere; exits 1 if any problem is found)
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -11,6 +12,13 @@ SUBJECTS = {"math", "chinese", "english", "malay", "science", "general", "geogra
 LANGS = ("zh", "en", "ms")
 NEED = {"chinese": {"zh"}, "english": {"en"}, "malay": {"ms"}}   # other subjects: zh + en
 BILINGUAL = {"zh", "en"}
+FESTIVALS = {"cny", "midautumn", "dragonboat", "hariraya", "deepavali", "christmas", "wesak", "merdeka", "kaamatan",
+             "qingming"}
+IMAGE_NAME = re.compile(r"[a-z0-9_-]{1,50}\.png")
+ID_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
+
+
+IMAGES = Path(__file__).resolve().parent.parent / "questions" / "images"
 
 
 def texts(o):
@@ -26,6 +34,20 @@ def check(q, where):
         errs.append(f"{where}: unknown subject '{q['subject']}'")
     if not isinstance(q["answer"], int) or not 0 <= q["answer"] <= 3:
         errs.append(f"{where}: answer must be 0-3")
+    if not isinstance(q["id"], str) or not ID_RE.fullmatch(q["id"]):
+        errs.append(f"{where}: id must be letters, digits, - or _ (max 64)")
+    if "difficulty" in q and q["difficulty"] not in (1, 2, 3):
+        errs.append(f"{where}: difficulty must be 1, 2 or 3")
+    if "festival" in q and q["festival"] not in FESTIVALS:
+        errs.append(f"{where}: unknown festival '{q['festival']}'")
+    if "image" in q:
+        img = q["image"]
+        if not isinstance(img, str) or not IMAGE_NAME.fullmatch(img):
+            errs.append(f"{where}: bad image name")
+        elif not (IMAGES / img).is_file():
+            errs.append(f"{where}: image file questions/images/{img} is missing")
+        elif (IMAGES / img).stat().st_size > 300 * 1024:
+            errs.append(f"{where}: image is larger than 300 KB")
     opts = q["options"]
     if not isinstance(opts, list) or len(opts) != 4:
         return errs + [f"{where}: needs exactly 4 options"]

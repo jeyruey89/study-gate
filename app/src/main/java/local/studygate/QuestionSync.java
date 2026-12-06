@@ -134,17 +134,66 @@ final class QuestionSync {
                 }
             }
         }
+        int pics = syncImages(c, repo, branch, path, token, shas);
         sp.edit().putString("syncShas", shas.toString()).apply();
         QuestionBank.reload();
         int now = QuestionBank.countSource(c, "synced");
         if (files == 0) return "Error: no question files (*.json) found in " + repo + "/" + path;
+        if (downloaded == 0 && pics > 0) return "Updated " + pics + " picture(s), " + now + " synced questions";
         return downloaded == 0 ? "Up to date: " + now + " synced questions"
-                : "Updated " + downloaded + " file(s), " + now + " synced questions"
+                : "Updated " + downloaded + " file(s), " + now + " synced questions" + (pics > 0 ? ", " + pics + " picture(s)" : "")
                 + (rejected > 0 ? " (" + rejected + " did not pass the checks)" : "");
     }
 
+    /**
+     * Pictures for picture questions: the "images" folder next to the question files. Only small PNGs with a plain
+     * name are kept, and only when the bytes really are a PNG. No images folder is fine (nothing to do).
+     */
+    private static int syncImages(Context c, String repo, String branch, String path, String token, JSONObject shas) {
+        int got = 0;
+        try {
+            JSONArray items;
+            try {
+                items = new JSONArray(get(API + "repos/" + repo + "/contents/" + path + "/images?ref=" + branch, token, false));
+            } catch (IllegalStateException notThere) {
+                return 0;
+            }
+            File dir = new File(c.getFilesDir(), Images.DIR);
+            if (!dir.isDirectory() && !dir.mkdirs()) return 0;
+            int count = 0;
+            for (int i = 0; i < items.length() && count < 300; i++) {
+                JSONObject it = items.getJSONObject(i);
+                String name = it.optString("name");
+                if (!"file".equals(it.optString("type")) || !Images.validName(name)) continue;
+                count++;
+                String sha = it.optString("sha");
+                File target = new File(dir, name);
+                String key = "img/" + name;
+                if (target.isFile() && sha.equals(shas.optString(key))) continue;
+                byte[] png = getBytes(API + "repos/" + repo + "/contents/" + path + "/images/" + name + "?ref=" + branch,
+                        token, true, Images.MAX_BYTES);
+                boolean isPng = png.length > 8 && (png[0] & 0xff) == 0x89 && png[1] == 'P' && png[2] == 'N' && png[3] == 'G';
+                if (!isPng) continue;
+                File tmp = new File(target.getPath() + ".tmp");
+                try (OutputStream out = new FileOutputStream(tmp)) {
+                    out.write(png);
+                }
+                if (!tmp.renameTo(target)) {
+                    //noinspection ResultOfMethodCallIgnored
+                    target.delete();
+                    if (!tmp.renameTo(target)) continue;
+                }
+                shas.put(key, sha);
+                got++;
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "picture sync", e);
+        }
+        return got;
+    }
+
     /** True when the question is safe to keep: a plain id (ids are stored comma-separated) and no huge texts. */
-    private static boolean safe(QuestionBank.Question q) {
+    static boolean safe(QuestionBank.Question q) {
         if (!ID.matcher(q.id).matches()) return false;
         List<java.util.Map<String, String>> all = new ArrayList<>(q.options);
         all.add(q.q);
@@ -161,6 +210,10 @@ final class QuestionSync {
      * when they stay on that host.
      */
     private static String get(String url, String token, boolean raw) throws Exception {
+        return new String(getBytes(url, token, raw, MAX_BYTES), StandardCharsets.UTF_8);
+    }
+
+    private static byte[] getBytes(String url, String token, boolean raw, int max) throws Exception {
         for (int hop = 0; hop < 4; hop++) {
             if (!url.startsWith(API)) throw new IllegalStateException("refused a request outside api.github.com");
             HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
@@ -184,8 +237,12 @@ final class QuestionSync {
                 if (code == 404) throw new IllegalStateException("not found (404): check the repository, folder, branch"
                         + (token.isEmpty() ? " (a private repository needs a token)" : " and that the token can read it"));
                 if (code >= 400) throw new IllegalStateException("GitHub error " + code);
-                try (InputStream in = con.getInputStream()) {
-                    return QuestionBank.read(new ByteLimited(in, MAX_BYTES));
+                try (InputStream in = new ByteLimited(con.getInputStream(), max)) {
+                    java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                    return bo.toByteArray();
                 }
             } finally {
                 con.disconnect();

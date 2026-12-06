@@ -61,7 +61,7 @@ dependencies {
 
 tasks.register('copyQuestions', Copy) {
     from rootProject.file('questions')
-    include '*.json'
+    include '*.json', 'images/*.png'
     into layout.buildDirectory.dir('generated/questionAssets/questions')
 }
 afterEvaluate { tasks.named('preBuild') { dependsOn 'copyQuestions' } }

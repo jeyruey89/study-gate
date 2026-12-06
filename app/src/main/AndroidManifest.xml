@@ -98,6 +98,7 @@
                 <action android:name="local.studygate.QUIZ_NOW" />
                 <action android:name="local.studygate.SET_AI_KEY" />
                 <action android:name="local.studygate.SET_SYNC" />
+                <action android:name="local.studygate.IMPORT_PACKS" />
             </intent-filter>
         </receiver>
     </application>

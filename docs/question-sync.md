@@ -19,6 +19,8 @@ The app can fetch question JSON files from a folder of a GitHub repository (defa
 
 **改题库的流程**：在电脑上改 `questions\*.json` → `python scripts\check-questions.py` → 提交并推送 → 在电视上点「更新题库」就更新。要新增文件，文件名只能用字母、数字、`_`、`-`，扩展名 `.json`。
 
+提示：孩子答对过的题不会再出现（设置里可以看到数量，也可以「重置」）。题库用完时，更新题库就有新题。
+
 ## English
 
 - Synced questions pass the same checks as the built-in ones; a file with no valid question is ignored.

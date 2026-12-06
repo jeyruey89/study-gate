@@ -36,6 +36,7 @@ public class SettingsActivity extends Activity {
     private LinearLayout list;
     private String firstPin;
     private boolean settingsShown;
+    private long resetArmedUntil;       // two presses within 6 s are needed to reset the answered list
     private float dp;
 
     @Override
@@ -309,12 +310,19 @@ public class SettingsActivity extends Activity {
         info(T.s(this, "上次更新：", "Last update: ") + (syncLast == 0 ? T.s(this, "从未", "never")
                 : DateUtils.getRelativeTimeSpanString(syncLast) + " · " + sp.getString("syncLastResult", "")));
 
+        packsSection(sp);
+
+        header(T.s(this, "📊 本周报告（最近 7 天）", "📊 Weekly report (last 7 days)"));
+        info(Report.text(this));
+
         header(T.s(this, "题库与成绩", "Question bank and results"));
-        int builtIn = 0, ai = 0, synced = 0;
+        int builtIn = 0, ai = 0, synced = 0, packs = 0;
         for (QuestionBank.Question q : QuestionBank.all(this)) {
-            if ("ai".equals(q.source)) ai++; else if ("synced".equals(q.source)) synced++; else builtIn++;
+            if ("ai".equals(q.source)) ai++; else if ("synced".equals(q.source)) synced++;
+            else if ("pack".equals(q.source)) packs++; else builtIn++;
         }
         StringBuilder acc = new StringBuilder(T.s(this, "内置 ", "Built-in ") + builtIn + T.s(this, " 题 · 同步 ", " · synced ") + synced
+                + T.s(this, " 题 · 题包 ", " · packs ") + packs
                 + T.s(this, " 题 · AI ", " · AI ") + ai
                 + T.s(this, " 题\n各科正确率：", "\nAccuracy by subject: "));
         for (String s : Prefs.SUBJECTS) {
@@ -322,6 +330,27 @@ public class SettingsActivity extends Activity {
             acc.append(T.subject(this, s)).append(' ').append(a == 0 ? "—" : (ok * 100 / a) + "%").append("  ");
         }
         info(acc.toString());
+
+        // Answered questions are retired for good; the parent sees how many are left and can reset them.
+        int left = QuestionBank.unanswered(this);
+        int ageNow = Prefs.age(this);
+        info((left == 0 ? "⚠ " : "") + T.s(this, "已答对（不再重复）：", "Answered correctly (retired): ") + QuestionBank.answered(this)
+                + T.s(this, " 题 · " + ageNow + " 岁还没答过：", " · not yet answered for age " + ageNow + ": ") + left
+                + (left == 0 ? T.s(this, " 题。题已经用完，现在会重复旧题：请按「更新题库」或重置。",
+                ". All used up, so old questions repeat now: press Update questions or reset.") : ""));
+        boolean armed = System.currentTimeMillis() < resetArmedUntil;
+        row(armed ? T.s(this, "⚠ 再按一次确认：清空已答题目记录", "⚠ Press again to confirm: clear the answered list")
+                : T.s(this, "♻ 重置已答题目（所有题重新开始）", "♻ Reset answered questions (start over)"), null, () -> {
+            if (System.currentTimeMillis() < resetArmedUntil) {
+                resetArmedUntil = 0;
+                QuestionBank.resetAnswered(this);
+                toast(T.s(this, "已重置：所有题都可以再出现", "Reset: every question can come back"));
+            } else {
+                resetArmedUntil = System.currentTimeMillis() + 6000;
+                toast(T.s(this, "6 秒内再按一次确认", "Press again within 6 seconds to confirm"));
+            }
+            rebuild();
+        });
 
         header(T.s(this, "家长密码", "Parent PIN"));
         row(T.s(this, "修改家长密码", "Change the parent PIN"), null, this::askNewPin);
@@ -335,6 +364,96 @@ public class SettingsActivity extends Activity {
         TextView t = tv(30, Color.WHITE);
         t.setText(s);
         list.addView(t);
+    }
+
+    private static final int PICK_PACK = 41;
+
+    /** Question packs: from an https address, a USB stick / downloads (file picker) or the packs folder. */
+    private void packsSection(SharedPreferences sp) {
+        header(T.s(this, "题包（网址或 U 盘，手动）", "Question packs (web address or USB stick, manual)"));
+        info(T.s(this, "题包是一个 .json 题目文件。只在你按按钮时才读取；题包只能新增或替换题目，不能删除题目；每道题都会检查。",
+                "A pack is one .json file of questions. It is read only when you press a button; a pack can add or replace questions, never remove any; every question is checked."));
+        LinearLayout r = hrow();
+        TextView l = tv(17, Color.WHITE);
+        l.setText(T.s(this, "网址（https）", "Address (https)"));
+        l.setMinWidth(px(160));
+        r.addView(l);
+        EditText e = new EditText(this);
+        e.setSingleLine(true);
+        e.setTextColor(Color.WHITE);
+        e.setHintTextColor(0xFF78909C);
+        e.setTextSize(17);
+        e.setHint("https://…/pack.json");
+        Ui.styleEdit(e);
+        r.addView(e, new LinearLayout.LayoutParams(px(560), ViewGroup.LayoutParams.WRAP_CONTENT));
+        small(r, T.s(this, "导入", "Import"), () -> {
+            String url = e.getText().toString().trim();
+            if (url.isEmpty()) return;
+            toast(T.s(this, "正在下载…", "Downloading…"));
+            runPack(() -> Packs.importUrl(this, url));
+        });
+        row(T.s(this, "💾 从 U 盘 / 文件选择…", "💾 Choose a file (USB stick / downloads)…"), null, () -> {
+            try {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+                startActivityForResult(i, PICK_PACK);
+            } catch (Exception ex) {
+                toast(T.s(this, "这台电视没有文件选择器：请用网址，或用 ADB 把文件放进 packs 文件夹（见 docs/question-sync.md）",
+                        "This TV has no file picker: use a web address, or copy the file to the packs folder with ADB (see docs/question-sync.md)"));
+            }
+        });
+        row(T.s(this, "📂 导入 packs 文件夹里的文件", "📂 Import files from the packs folder"), null, () -> {
+            toast(T.s(this, "文件夹：", "Folder: ") + Packs.inbox(this));
+            runPack(() -> Packs.importInbox(this));
+        });
+        for (java.io.File f : Packs.list(this)) {
+            LinearLayout pr = hrow();
+            TextView pl = tv(17, Color.WHITE);
+            pl.setText("📦 " + f.getName() + "  (" + f.length() / 1024 + " KB)");
+            pr.addView(pl, new LinearLayout.LayoutParams(px(560), ViewGroup.LayoutParams.WRAP_CONTENT));
+            small(pr, T.s(this, "移除", "Remove"), () -> {
+                toast(Packs.remove(this, f.getName()));
+                rebuild();
+            });
+        }
+        String last = sp.getString("packLast", "");
+        if (!last.isEmpty()) info(T.s(this, "上次导入：", "Last import: ") + last);
+    }
+
+    private void runPack(java.util.concurrent.Callable<String> job) {
+        new Thread(() -> {
+            String res;
+            try {
+                res = job.call();
+            } catch (Exception ex) {
+                res = "Error: " + ex.getMessage();
+            }
+            final String msg = res;
+            Prefs.p(this).edit().putString("packLast", msg).apply();
+            runOnUiThread(() -> {
+                toast(msg);
+                rebuild();
+            });
+        }).start();
+    }
+
+    @Override
+    protected void onActivityResult(int req, int result, Intent data) {
+        super.onActivityResult(req, result, data);
+        if (req != PICK_PACK || result != RESULT_OK || data == null || data.getData() == null) return;
+        android.net.Uri uri = data.getData();
+        String name = "pack";
+        try (android.database.Cursor cur = getContentResolver().query(uri, new String[]{android.provider.OpenableColumns.DISPLAY_NAME},
+                null, null, null)) {
+            if (cur != null && cur.moveToFirst()) name = cur.getString(0);
+        } catch (Exception ignored) {
+            // the name is only a label
+        }
+        final String fname = name;
+        runPack(() -> {
+            try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+                return in == null ? "Error: could not open the file" : Packs.importStream(this, fname, in);
+            }
+        });
     }
 
     private void header(String s) {

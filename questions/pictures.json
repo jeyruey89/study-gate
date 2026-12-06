@@ -1,0 +1,890 @@
+[
+ {
+  "id": "pic-count-2",
+  "subject": "math",
+  "age": 6,
+  "difficulty": 1,
+  "image": "count-green-2.png",
+  "q": {
+   "zh": "图里有几个绿色圆点？",
+   "en": "How many green dots are in the picture?"
+  },
+  "options": [
+   {
+    "zh": "1",
+    "en": "1"
+   },
+   {
+    "zh": "3",
+    "en": "3"
+   },
+   {
+    "zh": "4",
+    "en": "4"
+   },
+   {
+    "zh": "2",
+    "en": "2"
+   }
+  ],
+  "answer": 3,
+  "explain": {
+   "zh": "数一数，一共有 2 个。",
+   "en": "Count them: there are 2."
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-count-3",
+  "subject": "math",
+  "age": 6,
+  "difficulty": 1,
+  "image": "count-yellow-3.png",
+  "q": {
+   "zh": "图里有几个黄色圆点？",
+   "en": "How many yellow dots are in the picture?"
+  },
+  "options": [
+   {
+    "zh": "2",
+    "en": "2"
+   },
+   {
+    "zh": "4",
+    "en": "4"
+   },
+   {
+    "zh": "3",
+    "en": "3"
+   },
+   {
+    "zh": "5",
+    "en": "5"
+   }
+  ],
+  "answer": 2,
+  "explain": {
+   "zh": "数一数，一共有 3 个。",
+   "en": "Count them: there are 3."
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-count-4",
+  "subject": "math",
+  "age": 6,
+  "difficulty": 1,
+  "image": "count-red-4.png",
+  "q": {
+   "zh": "图里有几个红色圆点？",
+   "en": "How many red dots are in the picture?"
+  },
+  "options": [
+   {
+    "zh": "6",
+    "en": "6"
+   },
+   {
+    "zh": "4",
+    "en": "4"
+   },
+   {
+    "zh": "2",
+    "en": "2"
+   },
+   {
+    "zh": "7",
+    "en": "7"
+   }
+  ],
+  "answer": 1,
+  "explain": {
+   "zh": "数一数，一共有 4 个。",
+   "en": "Count them: there are 4."
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-count-5",
+  "subject": "math",
+  "age": 6,
+  "difficulty": 1,
+  "image": "count-blue-5.png",
+  "q": {
+   "zh": "图里有几个蓝色圆点？",
+   "en": "How many blue dots are in the picture?"
+  },
+  "options": [
+   {
+    "zh": "7",
+    "en": "7"
+   },
+   {
+    "zh": "8",
+    "en": "8"
+   },
+   {
+    "zh": "5",
+    "en": "5"
+   },
+   {
+    "zh": "6",
+    "en": "6"
+   }
+  ],
+  "answer": 2,
+  "explain": {
+   "zh": "数一数，一共有 5 个。",
+   "en": "Count them: there are 5."
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-count-6",
+  "subject": "math",
+  "age": 6,
+  "difficulty": 2,
+  "image": "count-green-6.png",
+  "q": {
+   "zh": "图里有几个绿色圆点？",
+   "en": "How many green dots are in the picture?"
+  },
+  "options": [
+   {
+    "zh": "4",
+    "en": "4"
+   },
+   {
+    "zh": "8",
+    "en": "8"
+   },
+   {
+    "zh": "3",
+    "en": "3"
+   },
+   {
+    "zh": "6",
+    "en": "6"
+   }
+  ],
+  "answer": 3,
+  "explain": {
+   "zh": "数一数，一共有 6 个。",
+   "en": "Count them: there are 6."
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-count-7",
+  "subject": "math",
+  "age": 7,
+  "difficulty": 2,
+  "image": "count-yellow-7.png",
+  "q": {
+   "zh": "图里有几个黄色圆点？",
+   "en": "How many yellow dots are in the picture?"
+  },
+  "options": [
+   {
+    "zh": "5",
+    "en": "5"
+   },
+   {
+    "zh": "8",
+    "en": "8"
+   },
+   {
+    "zh": "7",
+    "en": "7"
+   },
+   {
+    "zh": "9",
+    "en": "9"
+   }
+  ],
+  "answer": 2,
+  "explain": {
+   "zh": "数一数，一共有 7 个。",
+   "en": "Count them: there are 7."
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-count-8",
+  "subject": "math",
+  "age": 7,
+  "difficulty": 2,
+  "image": "count-red-8.png",
+  "q": {
+   "zh": "图里有几个红色圆点？",
+   "en": "How many red dots are in the picture?"
+  },
+  "options": [
+   {
+    "zh": "8",
+    "en": "8"
+   },
+   {
+    "zh": "11",
+    "en": "11"
+   },
+   {
+    "zh": "7",
+    "en": "7"
+   },
+   {
+    "zh": "10",
+    "en": "10"
+   }
+  ],
+  "answer": 0,
+  "explain": {
+   "zh": "数一数，一共有 8 个。",
+   "en": "Count them: there are 8."
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-count-9",
+  "subject": "math",
+  "age": 7,
+  "difficulty": 2,
+  "image": "count-blue-9.png",
+  "q": {
+   "zh": "图里有几个蓝色圆点？",
+   "en": "How many blue dots are in the picture?"
+  },
+  "options": [
+   {
+    "zh": "10",
+    "en": "10"
+   },
+   {
+    "zh": "9",
+    "en": "9"
+   },
+   {
+    "zh": "6",
+    "en": "6"
+   },
+   {
+    "zh": "12",
+    "en": "12"
+   }
+  ],
+  "answer": 1,
+  "explain": {
+   "zh": "数一数，一共有 9 个。",
+   "en": "Count them: there are 9."
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-total-3-4",
+  "subject": "math",
+  "age": 8,
+  "difficulty": 2,
+  "image": "two-3-4.png",
+  "q": {
+   "zh": "红色和蓝色的圆点一共有几个？",
+   "en": "How many red and blue dots are there altogether?"
+  },
+  "options": [
+   {
+    "zh": "4",
+    "en": "4"
+   },
+   {
+    "zh": "10",
+    "en": "10"
+   },
+   {
+    "zh": "6",
+    "en": "6"
+   },
+   {
+    "zh": "7",
+    "en": "7"
+   }
+  ],
+  "answer": 3,
+  "explain": {
+   "zh": "3 + 4 = 7",
+   "en": "3 + 4 = 7"
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-total-5-2",
+  "subject": "math",
+  "age": 8,
+  "difficulty": 2,
+  "image": "two-5-2.png",
+  "q": {
+   "zh": "红色和蓝色的圆点一共有几个？",
+   "en": "How many red and blue dots are there altogether?"
+  },
+  "options": [
+   {
+    "zh": "7",
+    "en": "7"
+   },
+   {
+    "zh": "6",
+    "en": "6"
+   },
+   {
+    "zh": "5",
+    "en": "5"
+   },
+   {
+    "zh": "10",
+    "en": "10"
+   }
+  ],
+  "answer": 0,
+  "explain": {
+   "zh": "5 + 2 = 7",
+   "en": "5 + 2 = 7"
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-total-4-4",
+  "subject": "math",
+  "age": 8,
+  "difficulty": 2,
+  "image": "two-4-4.png",
+  "q": {
+   "zh": "红色和蓝色的圆点一共有几个？",
+   "en": "How many red and blue dots are there altogether?"
+  },
+  "options": [
+   {
+    "zh": "10",
+    "en": "10"
+   },
+   {
+    "zh": "6",
+    "en": "6"
+   },
+   {
+    "zh": "5",
+    "en": "5"
+   },
+   {
+    "zh": "8",
+    "en": "8"
+   }
+  ],
+  "answer": 3,
+  "explain": {
+   "zh": "4 + 4 = 8",
+   "en": "4 + 4 = 8"
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-total-6-3",
+  "subject": "math",
+  "age": 8,
+  "difficulty": 2,
+  "image": "two-6-3.png",
+  "q": {
+   "zh": "红色和蓝色的圆点一共有几个？",
+   "en": "How many red and blue dots are there altogether?"
+  },
+  "options": [
+   {
+    "zh": "10",
+    "en": "10"
+   },
+   {
+    "zh": "7",
+    "en": "7"
+   },
+   {
+    "zh": "9",
+    "en": "9"
+   },
+   {
+    "zh": "8",
+    "en": "8"
+   }
+  ],
+  "answer": 2,
+  "explain": {
+   "zh": "6 + 3 = 9",
+   "en": "6 + 3 = 9"
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-diff-7-3",
+  "subject": "math",
+  "age": 9,
+  "difficulty": 3,
+  "image": "diff-7-3.png",
+  "q": {
+   "zh": "红色圆点比蓝色圆点多几个？",
+   "en": "How many more red dots are there than blue dots?"
+  },
+  "options": [
+   {
+    "zh": "2",
+    "en": "2"
+   },
+   {
+    "zh": "6",
+    "en": "6"
+   },
+   {
+    "zh": "3",
+    "en": "3"
+   },
+   {
+    "zh": "4",
+    "en": "4"
+   }
+  ],
+  "answer": 3,
+  "explain": {
+   "zh": "红色 7 个，蓝色 3 个，7 - 3 = 4。",
+   "en": "Red 7, blue 3: 7 - 3 = 4."
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-diff-8-5",
+  "subject": "math",
+  "age": 9,
+  "difficulty": 3,
+  "image": "diff-8-5.png",
+  "q": {
+   "zh": "红色圆点比蓝色圆点多几个？",
+   "en": "How many more red dots are there than blue dots?"
+  },
+  "options": [
+   {
+    "zh": "2",
+    "en": "2"
+   },
+   {
+    "zh": "3",
+    "en": "3"
+   },
+   {
+    "zh": "6",
+    "en": "6"
+   },
+   {
+    "zh": "1",
+    "en": "1"
+   }
+  ],
+  "answer": 1,
+  "explain": {
+   "zh": "红色 8 个，蓝色 5 个，8 - 5 = 3。",
+   "en": "Red 8, blue 5: 8 - 5 = 3."
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-diff-9-4",
+  "subject": "math",
+  "age": 9,
+  "difficulty": 3,
+  "image": "diff-9-4.png",
+  "q": {
+   "zh": "红色圆点比蓝色圆点多几个？",
+   "en": "How many more red dots are there than blue dots?"
+  },
+  "options": [
+   {
+    "zh": "4",
+    "en": "4"
+   },
+   {
+    "zh": "6",
+    "en": "6"
+   },
+   {
+    "zh": "5",
+    "en": "5"
+   },
+   {
+    "zh": "7",
+    "en": "7"
+   }
+  ],
+  "answer": 2,
+  "explain": {
+   "zh": "红色 9 个，蓝色 4 个，9 - 4 = 5。",
+   "en": "Red 9, blue 4: 9 - 4 = 5."
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-diff-6-2",
+  "subject": "math",
+  "age": 9,
+  "difficulty": 3,
+  "image": "diff-6-2.png",
+  "q": {
+   "zh": "红色圆点比蓝色圆点多几个？",
+   "en": "How many more red dots are there than blue dots?"
+  },
+  "options": [
+   {
+    "zh": "4",
+    "en": "4"
+   },
+   {
+    "zh": "7",
+    "en": "7"
+   },
+   {
+    "zh": "1",
+    "en": "1"
+   },
+   {
+    "zh": "5",
+    "en": "5"
+   }
+  ],
+  "answer": 0,
+  "explain": {
+   "zh": "红色 6 个，蓝色 2 个，6 - 2 = 4。",
+   "en": "Red 6, blue 2: 6 - 2 = 4."
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-shape-circle",
+  "subject": "math",
+  "age": 6,
+  "difficulty": 1,
+  "image": "shape-circle.png",
+  "q": {
+   "zh": "这是什么形状？",
+   "en": "What shape is this?"
+  },
+  "options": [
+   {
+    "zh": "长方形",
+    "en": "rectangle"
+   },
+   {
+    "zh": "正方形",
+    "en": "square"
+   },
+   {
+    "zh": "三角形",
+    "en": "triangle"
+   },
+   {
+    "zh": "圆形",
+    "en": "circle"
+   }
+  ],
+  "answer": 3,
+  "explain": {
+   "zh": "这是圆形。",
+   "en": "It is a circle."
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-shape-square",
+  "subject": "math",
+  "age": 6,
+  "difficulty": 1,
+  "image": "shape-square.png",
+  "q": {
+   "zh": "这是什么形状？",
+   "en": "What shape is this?"
+  },
+  "options": [
+   {
+    "zh": "长方形",
+    "en": "rectangle"
+   },
+   {
+    "zh": "三角形",
+    "en": "triangle"
+   },
+   {
+    "zh": "圆形",
+    "en": "circle"
+   },
+   {
+    "zh": "正方形",
+    "en": "square"
+   }
+  ],
+  "answer": 3,
+  "explain": {
+   "zh": "这是正方形。",
+   "en": "It is a square."
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-shape-triangle",
+  "subject": "math",
+  "age": 7,
+  "difficulty": 1,
+  "image": "shape-triangle.png",
+  "q": {
+   "zh": "这是什么形状？",
+   "en": "What shape is this?"
+  },
+  "options": [
+   {
+    "zh": "正方形",
+    "en": "square"
+   },
+   {
+    "zh": "长方形",
+    "en": "rectangle"
+   },
+   {
+    "zh": "圆形",
+    "en": "circle"
+   },
+   {
+    "zh": "三角形",
+    "en": "triangle"
+   }
+  ],
+  "answer": 3,
+  "explain": {
+   "zh": "这是三角形。",
+   "en": "It is a triangle."
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-shape-rectangle",
+  "subject": "math",
+  "age": 7,
+  "difficulty": 1,
+  "image": "shape-rectangle.png",
+  "q": {
+   "zh": "这是什么形状？",
+   "en": "What shape is this?"
+  },
+  "options": [
+   {
+    "zh": "长方形",
+    "en": "rectangle"
+   },
+   {
+    "zh": "圆形",
+    "en": "circle"
+   },
+   {
+    "zh": "三角形",
+    "en": "triangle"
+   },
+   {
+    "zh": "正方形",
+    "en": "square"
+   }
+  ],
+  "answer": 0,
+  "explain": {
+   "zh": "这是长方形。",
+   "en": "It is a rectangle."
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-colour-red",
+  "subject": "general",
+  "age": 6,
+  "difficulty": 1,
+  "image": "colour-red.png",
+  "q": {
+   "zh": "这是什么颜色？",
+   "en": "What colour is this?"
+  },
+  "options": [
+   {
+    "zh": "黄色",
+    "en": "yellow"
+   },
+   {
+    "zh": "红色",
+    "en": "red"
+   },
+   {
+    "zh": "绿色",
+    "en": "green"
+   },
+   {
+    "zh": "蓝色",
+    "en": "blue"
+   }
+  ],
+  "answer": 1,
+  "explain": {
+   "zh": "这是红色。",
+   "en": "It is red."
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-colour-blue",
+  "subject": "general",
+  "age": 6,
+  "difficulty": 1,
+  "image": "colour-blue.png",
+  "q": {
+   "zh": "这是什么颜色？",
+   "en": "What colour is this?"
+  },
+  "options": [
+   {
+    "zh": "黄色",
+    "en": "yellow"
+   },
+   {
+    "zh": "红色",
+    "en": "red"
+   },
+   {
+    "zh": "蓝色",
+    "en": "blue"
+   },
+   {
+    "zh": "绿色",
+    "en": "green"
+   }
+  ],
+  "answer": 2,
+  "explain": {
+   "zh": "这是蓝色。",
+   "en": "It is blue."
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-colour-green",
+  "subject": "general",
+  "age": 6,
+  "difficulty": 1,
+  "image": "colour-green.png",
+  "q": {
+   "zh": "这是什么颜色？",
+   "en": "What colour is this?"
+  },
+  "options": [
+   {
+    "zh": "绿色",
+    "en": "green"
+   },
+   {
+    "zh": "红色",
+    "en": "red"
+   },
+   {
+    "zh": "蓝色",
+    "en": "blue"
+   },
+   {
+    "zh": "黄色",
+    "en": "yellow"
+   }
+  ],
+  "answer": 0,
+  "explain": {
+   "zh": "这是绿色。",
+   "en": "It is green."
+  },
+  "tags": [
+   "picture"
+  ]
+ },
+ {
+  "id": "pic-colour-yellow",
+  "subject": "general",
+  "age": 6,
+  "difficulty": 1,
+  "image": "colour-yellow.png",
+  "q": {
+   "zh": "这是什么颜色？",
+   "en": "What colour is this?"
+  },
+  "options": [
+   {
+    "zh": "蓝色",
+    "en": "blue"
+   },
+   {
+    "zh": "黄色",
+    "en": "yellow"
+   },
+   {
+    "zh": "绿色",
+    "en": "green"
+   },
+   {
+    "zh": "红色",
+    "en": "red"
+   }
+  ],
+  "answer": 1,
+  "explain": {
+   "zh": "这是黄色。",
+   "en": "It is yellow."
+  },
+  "tags": [
+   "picture"
+  ]
+ }
+]

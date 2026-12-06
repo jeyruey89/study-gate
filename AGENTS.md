@@ -32,6 +32,8 @@ Notes for people and coding agents working on this project. The user guide is [R
 - Synced questions: `QuestionBank.all` loads built-in, then `files/synced/*.json` (override by id), then AI. Keep the host fixed to api.github.com, validate every question with `fromJson` + `QuestionSync.safe` (plain ids: ids are stored comma-separated), and save only the questions that passed. Sync must stay manual: do not add a scheduled job.
 - PIN entry goes through `Prefs.attemptPin` (persistent escalating lockout); never call `checkPin` directly from UI code.
 
+- Optional question fields (`QuestionBank.fromJson`): `difficulty` (steers `choose`, never excludes), `image` (`Images`: plain `.png` names, file in `files/images/` from sync or in assets; a question with a missing picture is dropped at load), `festival` (`Festival`: ordinary choice leaves festival questions out; in season about 1 in 3 questions is one). Packs (`Packs`: https URL / file picker / external `packs` inbox, loaded last, same checks as sync, no pictures of their own). `scripts/make-pictures.py` regenerates `questions/pictures.json` and `questions/images/`.
+
 ## Ideas not built yet
 
-Weekly parent report, picture questions, festival questions, import question packs from a URL or USB stick, optional `difficulty` field.
+Picture questions with photos or drawings (only generated shapes so far), packs that carry their own pictures, festival dates after 2029.

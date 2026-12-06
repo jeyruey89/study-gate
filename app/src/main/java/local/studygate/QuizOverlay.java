@@ -62,6 +62,7 @@ final class QuizOverlay {
     private long lastBackDown;
 
     private QuestionBank.Shown current;
+    private android.widget.ImageView picture;
     private boolean together;          // parent is helping with this question
     private boolean helpCalled;        // child asked for help on this question
     private long waitUntil;            // wrong answer: new question after this time
@@ -178,6 +179,14 @@ final class QuizOverlay {
         panel.addView(question, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        picture = new android.widget.ImageView(c);          // picture questions
+        picture.setAdjustViewBounds(true);
+        picture.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        picture.setVisibility(View.GONE);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dpx(260), dpx(130));
+        ilp.setMargins(0, dpx(2), 0, dpx(6));
+        panel.addView(picture, ilp);
+
         GridLayout grid = new GridLayout(c);
         grid.setColumnCount(2);
         for (int i = 0; i < 4; i++) {
@@ -264,8 +273,17 @@ final class QuizOverlay {
                 + "   ⭐ " + Prefs.stars(c) + "   🤝 " + Prefs.p(c).getInt("familyStars", 0));
         subject.setText(T.subject(c, current.question.subject) + " · "
                 + T.s(c, Prefs.age(c) + " 岁", "age " + Prefs.age(c))
-                + ("ai".equals(current.question.source) ? " · AI" : ""));
+                + ("ai".equals(current.question.source) ? " · AI" : "")
+                + (current.question.festival != null ? " · 🎉 " + Festival.name(current.question.festival, Prefs.uiEnglish(c)) : ""));
         question.setText(current.text);
+        android.graphics.Bitmap bmp = current.question.image == null ? null : Images.load(c, current.question.image);
+        if (bmp != null) {
+            picture.setImageBitmap(bmp);
+            picture.setVisibility(View.VISIBLE);
+        } else {
+            picture.setImageDrawable(null);
+            picture.setVisibility(View.GONE);
+        }
         for (int i = 0; i < 4; i++) {
             options[i].setText(LABELS[i] + ".  " + current.options[i]);
             options[i].setVisibility(View.VISIBLE);

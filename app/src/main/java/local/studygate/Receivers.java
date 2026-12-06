@@ -28,6 +28,7 @@ final class Receivers {
      *   am broadcast -n local.studygate/.Receivers\$Admin -a local.studygate.RESET_PIN       (forgotten PIN)
      *   am broadcast -n local.studygate/.Receivers\$Admin -a local.studygate.QUIZ_NOW        (test the quiz)
      *   am broadcast -n local.studygate/.Receivers\$Admin -a local.studygate.SET_AI_KEY --es key <key>
+     *   am broadcast -n local.studygate/.Receivers\$Admin -a local.studygate.IMPORT_PACKS   (packs folder on the TV)
      *   am broadcast -n local.studygate/.Receivers\$Admin -a local.studygate.SET_SYNC --es repo owner/name [--es token <t>]
      */
     public static class Admin extends BroadcastReceiver {
@@ -42,6 +43,8 @@ final class Receivers {
                 case "local.studygate.QUIZ_NOW":
                     Prefs.p(c).edit().putBoolean("quizDue", true).putInt("remaining", Prefs.questionsPerBreak(c))
                             .putLong("pausedUntil", 0).putString("pausedBoot", "").apply();
+                    String only = intent.getStringExtra("id");          // test hook: show this one question next
+                    if (only != null && !only.isEmpty()) Prefs.p(c).edit().putString("forceId", only).apply();
                     setResultData("quiz due");
                     break;
                 case "local.studygate.SET_AI_KEY":
@@ -60,6 +63,9 @@ final class Receivers {
                     e.apply();
                     SyncJob.runNow(c);
                     setResultData("sync saved");
+                    break;
+                case "local.studygate.IMPORT_PACKS":
+                    setResultData(Packs.importInbox(c));
                     break;
                 default:
                     break;

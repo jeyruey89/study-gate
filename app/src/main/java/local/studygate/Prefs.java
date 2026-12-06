@@ -180,7 +180,9 @@ final class Prefs {
     /** Resets the "today" counters when the date changed. */
     static void rollDay(Context c) {
         String today = LocalDate.now().toString();
-        if (!today.equals(p(c).getString("day", ""))) {
+        String oldDay = p(c).getString("day", "");
+        if (!today.equals(oldDay)) {
+            if (!oldDay.isEmpty()) Report.archive(c, oldDay);   // keep yesterday's totals for the weekly report
             p(c).edit().putString("day", today).putLong("todayWatchMs", 0).putInt("todayAnswered", 0)
                     .putInt("todayCorrect", 0).putInt("todayBreaks", 0).putInt("helpsToday", 0)
                     .putInt("togetherToday", 0).apply();
@@ -201,6 +203,7 @@ final class Prefs {
                     .putInt("stars", sp.getInt("stars", 0) + 1);
         }
         e.apply();
+        Report.subjectAnswer(c, subject, correct);
     }
 
     static int stars(Context c) { return p(c).getInt("stars", 0); }
