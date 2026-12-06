@@ -34,6 +34,10 @@
 
 修改题目：直接编辑 `questions\*.json`（格式见任一文件），然后运行 `scripts\install.ps1` 重新安装（题库在编译时打包进 App）。
 
+## 题库同步（可选，从 GitHub）
+
+设置 > 题库同步：填 GitHub 仓库（私有仓库再填只读 Token），电视会定时下载 `questions/` 里更新或新增的题，不用重新安装。详见 [docs/question-sync.md](docs/question-sync.md)。
+
 ## AI 出题（可选）
 
 设置 > AI 出题：选 **Claude**（默认模型 `claude-opus-5-5`，可改成更便宜的 `claude-haiku-5-5` 等）或 **OpenAI 兼容**（DeepSeek、通义千问、OpenAI、Ollama：填 Base URL 和模型）。填 API Key（或在电脑上 `scripts\install.ps1 -TvHost <电视IP> -SetAiKey`），选每天或每周，每次生成 20 题。AI 题和内置题一样要通过格式和语言检查、去重后才加入题库。Claude 请求启用了服务器端拒答回退（`fallbacks: "default"`），被安全过滤拒绝时会自动换合适的模型重试。

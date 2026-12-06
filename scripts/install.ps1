@@ -6,13 +6,15 @@
 #   .\scripts\install.ps1 -TvHost <ip> -ResetPin          forgot the parent PIN: clear it (set a new one in the app)
 #   .\scripts\install.ps1 -TvHost <ip> -TestQuiz          make a quiz appear the next time a guarded app is open
 #   .\scripts\install.ps1 -TvHost <ip> -SetAiKey          type the AI API key here instead of on the TV remote
+#   .\scripts\install.ps1 -TvHost <ip> -SetSync owner/repo   sync the question bank from a GitHub repository (asks for a
+#                                                          read-only token; leave it empty for a public repository)
 #   .\scripts\install.ps1 -TvHost <ip> -Uninstall         remove the app
 #
 # The TV address can also come from the TV_HOST environment variable. Never put a real address in a file you share.
 param(
     [string]$TvHost = $env:TV_HOST,
     [int]$Port = 5555,
-    [switch]$SkipBuild, [switch]$ResetPin, [switch]$TestQuiz, [switch]$SetAiKey, [switch]$Uninstall
+    [string]$SetSync, [switch]$SkipBuild, [switch]$ResetPin, [switch]$TestQuiz, [switch]$SetAiKey, [switch]$Uninstall
 )
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $PSScriptRoot   # the project root (this script lives in scripts\)
@@ -39,6 +41,17 @@ if ($SetAiKey) {
     if ($key -notmatch '^[A-Za-z0-9_\-\.]+$') { throw 'that does not look like an API key' }
     Invoke-Tv "$admin $pkg.SET_AI_KEY --es key $key" | Out-Null
     Write-Host 'Saved on the TV. Choose the provider and model in the app settings.'
+    return
+}
+
+if ($SetSync) {
+    if ($SetSync -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') { throw 'use the form owner/repo' }
+    $s = Read-Host 'GitHub token (fine-grained, Contents: read-only; empty for a public repo)' -AsSecureString
+    $tok = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
+    if ($tok -and $tok -notmatch '^[A-Za-z0-9_\-]+$') { throw 'that does not look like a GitHub token' }
+    $extra = if ($tok) { " --es token $tok" } else { '' }
+    Invoke-Tv "$admin $pkg.SET_SYNC --es repo $SetSync$extra" | Out-Null
+    Write-Host 'Saved on the TV; the first sync is running. See the result in the app settings > Question sync.'
     return
 }
 

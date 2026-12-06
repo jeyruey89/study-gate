@@ -21,6 +21,10 @@ After a set time watching YouTube / SmartTube (you choose which apps to guard), 
 
 Each question belongs to one age: 6 (kindergarten, KSPK) 500 questions, 7 (Year 1, KSSR) 500 questions. Subjects: maths, Chinese, English, Malay, science, general knowledge, geography (maths, science, general and geography are bilingual Chinese + English). Edit `questions\*.json`, check with `python scripts\check-questions.py`, then rebuild. Older children get age-7 questions, or AI questions written for their actual age.
 
+## Optional question sync (from GitHub)
+
+Settings > Question sync: enter a GitHub repository (plus a read-only token for a private one) and the TV downloads new or changed questions from `questions/` on a schedule, with no reinstall. See [docs/question-sync.md](docs/question-sync.md).
+
 ## Optional AI questions
 
 Settings > AI questions: choose **Claude** (default `claude-opus-5-5`, or a cheaper model) or any **OpenAI-compatible** service (DeepSeek, Qwen, OpenAI, Ollama), enter an API key, and pick daily or weekly: 20 new questions per run, checked for format, language and duplicates before they are added. Only used when you turn it on; see [privacy](docs/privacy.md).

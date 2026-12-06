@@ -71,6 +71,31 @@ final class QuestionBank {
         } catch (Exception e) {
             Log.w(TAG, "built-in questions", e);
         }
+        // Questions synced from GitHub: same id = replaces the built-in question, new id = added.
+        File[] synced = new File(c.getFilesDir(), QuestionSync.DIR).listFiles();
+        if (synced != null) {
+            java.util.Arrays.sort(synced);
+            Map<String, Integer> index = new HashMap<>();
+            for (int i = 0; i < list.size(); i++) index.put(list.get(i).id, i);
+            for (File f : synced) {
+                if (!f.getName().endsWith(".json")) continue;
+                try (InputStream in = new FileInputStream(f)) {
+                    List<Question> add = new ArrayList<>();
+                    parse(read(in), "synced", add);
+                    for (Question q : add) {
+                        Integer at = index.get(q.id);
+                        if (at != null) {
+                            list.set(at, q);
+                        } else {
+                            index.put(q.id, list.size());
+                            list.add(q);
+                        }
+                    }
+                } catch (Exception e) {
+                    Log.w(TAG, "synced questions " + f.getName(), e);
+                }
+            }
+        }
         File ai = new File(c.getFilesDir(), AI_FILE);
         if (ai.isFile()) {
             try (InputStream in = new FileInputStream(ai)) {
@@ -293,6 +318,12 @@ final class QuestionBank {
     }
 
     // ---- helpers ------------------------------------------------------------------------------------------
+
+    static int countSource(Context c, String source) {
+        int n = 0;
+        for (Question q : all(c)) if (source.equals(q.source)) n++;
+        return n;
+    }
 
     static Map<String, Integer> countBySubjectAndAge(Context c) {
         Map<String, Integer> m = new HashMap<>();

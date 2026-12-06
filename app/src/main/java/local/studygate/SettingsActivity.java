@@ -286,10 +286,33 @@ public class SettingsActivity extends Activity {
         info(T.s(this, "上次：", "Last run: ") + (last == 0 ? T.s(this, "从未", "never")
                 : DateUtils.getRelativeTimeSpanString(last) + " · " + sp.getString("aiLastResult", "")));
 
+        header(T.s(this, "题库同步（从 GitHub，可选）", "Question sync (from GitHub, optional)"));
+        toggle(T.s(this, "自动从 GitHub 更新题库", "Update the question bank from GitHub"), "syncOn", false);
+        edit(T.s(this, "仓库（拥有者/名称）", "Repository (owner/name)"), "syncRepo", "", false);
+        edit(T.s(this, "文件夹", "Folder"), "syncPath", QuestionSync.DEFAULT_PATH, false);
+        edit(T.s(this, "分支", "Branch"), "syncBranch", "main", false);
+        edit(T.s(this, "Token（私有仓库才需要，只读）", "Token (private repo only, read-only)"), "syncToken", "", true);
+        choice(T.s(this, "多久同步一次", "How often"), "syncFreq", new String[]{"daily", "weekly"}, "daily",
+                new String[]{T.s(this, "每天", "Daily"), T.s(this, "每周", "Weekly")});
+        row(T.s(this, "🔄 现在同步", "🔄 Sync now"), null, () -> {
+            if (!QuestionSync.configured(this)) {
+                toast(T.s(this, "请先填仓库，例如 owner/study-gate", "Enter the repository first, e.g. owner/study-gate"));
+                return;
+            }
+            SyncJob.runNow(this);
+            toast(T.s(this, "正在同步，几秒后回来看结果", "Syncing; check back in a few seconds"));
+        });
+        long syncLast = sp.getLong("syncLast", 0);
+        info(T.s(this, "上次：", "Last sync: ") + (syncLast == 0 ? T.s(this, "从未", "never")
+                : DateUtils.getRelativeTimeSpanString(syncLast) + " · " + sp.getString("syncLastResult", "")));
+
         header(T.s(this, "题库与成绩", "Question bank and results"));
-        int builtIn = 0, ai = 0;
-        for (QuestionBank.Question q : QuestionBank.all(this)) { if ("ai".equals(q.source)) ai++; else builtIn++; }
-        StringBuilder acc = new StringBuilder(T.s(this, "内置 ", "Built-in ") + builtIn + T.s(this, " 题 · AI ", " · AI ") + ai
+        int builtIn = 0, ai = 0, synced = 0;
+        for (QuestionBank.Question q : QuestionBank.all(this)) {
+            if ("ai".equals(q.source)) ai++; else if ("synced".equals(q.source)) synced++; else builtIn++;
+        }
+        StringBuilder acc = new StringBuilder(T.s(this, "内置 ", "Built-in ") + builtIn + T.s(this, " 题 · 同步 ", " · synced ") + synced
+                + T.s(this, " 题 · AI ", " · AI ") + ai
                 + T.s(this, " 题\n各科正确率：", "\nAccuracy by subject: "));
         for (String s : Prefs.SUBJECTS) {
             int a = sp.getInt("ans_" + s, 0), ok = sp.getInt("ok_" + s, 0);
@@ -358,6 +381,7 @@ public class SettingsActivity extends Activity {
         row(label, on ? T.s(this, "开", "On") : T.s(this, "关", "Off"), () -> {
             sp.edit().putBoolean(key, !sp.getBoolean(key, def)).apply();
             if (key.startsWith("ai")) AiJob.schedule(this);
+            if (key.startsWith("sync")) SyncJob.schedule(this);
             rebuild();
         });
     }
@@ -399,6 +423,7 @@ public class SettingsActivity extends Activity {
             if ("aiProvider".equals(key)) e.remove("aiModel");   // the default model differs per provider
             e.apply();
             if (key.startsWith("ai")) AiJob.schedule(this);
+            if (key.startsWith("sync")) SyncJob.schedule(this);
             rebuild();
         });
     }
@@ -427,12 +452,14 @@ public class SettingsActivity extends Activity {
             if (secret && v.isEmpty()) return;
             sp.edit().putString(key, v.isEmpty() ? def : v).apply();
             AiJob.schedule(this);
+            SyncJob.schedule(this);
             toast(T.s(this, "已保存", "Saved"));
             rebuild();
         });
         if (secret && !cur.isEmpty()) small(r, T.s(this, "清除", "Clear"), () -> {
             sp.edit().remove(key).apply();
             AiJob.schedule(this);
+            SyncJob.schedule(this);
             rebuild();
         });
     }

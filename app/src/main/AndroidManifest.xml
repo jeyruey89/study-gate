@@ -73,6 +73,11 @@
             android:permission="android.permission.BIND_JOB_SERVICE"
             android:exported="false" />
 
+        <service
+            android:name=".SyncJob"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
+
         <receiver
             android:name=".Receivers$Boot"
             android:exported="true">
@@ -91,6 +96,7 @@
                 <action android:name="local.studygate.RESET_PIN" />
                 <action android:name="local.studygate.QUIZ_NOW" />
                 <action android:name="local.studygate.SET_AI_KEY" />
+                <action android:name="local.studygate.SET_SYNC" />
             </intent-filter>
         </receiver>
     </application>
