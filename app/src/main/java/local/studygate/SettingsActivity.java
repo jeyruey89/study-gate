@@ -204,8 +204,7 @@ public class SettingsActivity extends Activity {
         });
 
         header(T.s(this, "孩子与语言", "Child and language"));
-        cycle(T.s(this, "孩子年龄", "Child's age"), "age", new int[]{5, 6, 7, 8, 9, 10, 11, 12}, 6,
-                v -> v + T.s(this, " 岁", " years"));
+        ageSelector();
         choice(T.s(this, "界面语言", "Interface language"), "ui", new String[]{"zh", "en"}, "zh",
                 new String[]{"中文", "English"});
         choice(T.s(this, "数学 / 科学 / 常识 / 地理 的题目语言", "Language for maths, science, general, geography"),
@@ -472,6 +471,52 @@ public class SettingsActivity extends Activity {
         if (secret && !cur.isEmpty()) small(r, T.s(this, "清除", "Clear"), () -> {
             sp.edit().remove(key).apply();
             AiJob.schedule(this);
+            rebuild();
+        });
+    }
+
+    /** The child's age: press one of the numbers, or type any age from 3 to 18 and press Save. */
+    private void ageSelector() {
+        SharedPreferences sp = Prefs.p(this);
+        int cur = Prefs.age(this);
+        info(T.s(this, "孩子年龄：现在是 " + cur + " 岁。按一个数字，或在下面输入年龄。内置题库是 6、7 岁；8 岁以上用 7 岁的题，再靠「更新题库」或 AI 出题补上更高程度。",
+                "Child's age: now " + cur + ". Press a number, or type an age below. The built-in bank is for ages 6 and 7; "
+                        + "older children get age-7 questions plus whatever Update questions or AI questions add for their age."));
+        LinearLayout r = hrow();
+        for (int a = 4; a <= 12; a++) {
+            final int age = a;
+            small(r, (a == cur ? "✅ " : "") + a, () -> {
+                sp.edit().putInt("age", age).apply();
+                rebuild();
+            });
+        }
+        LinearLayout t = hrow();
+        TextView l = tv(17, Color.WHITE);
+        l.setText(T.s(this, "或输入年龄（3–18）", "Or type an age (3–18)"));
+        l.setMinWidth(px(220));
+        t.addView(l);
+        EditText e = new EditText(this);
+        e.setSingleLine(true);
+        e.setInputType(InputType.TYPE_CLASS_NUMBER);
+        e.setTextColor(Color.WHITE);
+        e.setHintTextColor(0xFF78909C);
+        e.setHint(String.valueOf(cur));
+        e.setTextSize(17);
+        Ui.styleEdit(e);
+        t.addView(e, new LinearLayout.LayoutParams(px(140), ViewGroup.LayoutParams.WRAP_CONTENT));
+        small(t, T.s(this, "保存", "Save"), () -> {
+            int v;
+            try {
+                v = Integer.parseInt(e.getText().toString().trim());
+            } catch (NumberFormatException ex) {
+                v = -1;
+            }
+            if (v < 3 || v > 18) {
+                toast(T.s(this, "请输入 3 到 18 之间的数字", "Enter a number from 3 to 18"));
+                return;
+            }
+            sp.edit().putInt("age", v).apply();
+            toast(T.s(this, "已保存：" + v + " 岁", "Saved: age " + v));
             rebuild();
         });
     }
